@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI GLUTEOPLASTY - Transform Your Beauty</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Three.js CDNs for 3D viewer -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.157/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.157/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.157/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fffaf5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: #ffebee;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            margin-right: 20px;
+        }
+
+        .logo-img {
+            width: 75px;
+            height: auto;
+        }
+
+        .app-name-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .app-name {
+            font-family: 'Lora', serif;
+            color: #ad1457;
+            font-size: 2.25em;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: #d81b60;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+
+        .patient-info {
+            font-size: 0.9em;
+            color: #757575;
+        }
+
+        .patient-info .icon {
+            margin-right: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 40px auto;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .upload-section {
+            flex: 0.5;
+        }
+
+        .upload-card h2 {
+            font-family: 'Lora', serif;
+            color: #ad1457;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .upload-area {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #f8bbd0;
+            border-radius: 10px;
+            background: rgba(255, 243, 240, 0.7);
+            margin-bottom: 20px;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        .upload-preview-small {
+            max-height: 100px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .browse-link {
+            color: #d81b60;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: linear-gradient(135deg, #ec407a, #f06292);
+            box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #eee;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress {
+            height: 100%;
+            background: #f06292;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        .adjustment-sliders {
+            margin: 20px 0;
+        }
+
+        .adjustment-sliders label {
+            display: block;
+            font-size: 0.9em;
+            color: #757575;
+            margin-bottom: 5px;
+        }
+
+        .slider {
+            width: 100%;
+            margin-bottom: 15px;
+            accent-color: #f06292;
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #ad1457, #880e4f);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .predict-btn:hover {
+            background: linear-gradient(135deg, #880e4f, #ad1457);
+            box-shadow: 0 4px 15px rgba(173, 20, 87, 0.3);
+        }
+
+        .prediction-section {
+            flex: 1;
+        }
+
+        .prediction-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .prediction-card h2 {
+            font-family: 'Lora', serif;
+            color: #ad1457;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .prediction-image {
+            max-height: 450px;
+            width: 450px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .prediction-note {
+            text-align: center;
+            color: #757575;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .chat-section {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .chat-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chat-trigger img {
+            width: 75px;
+            height: auto;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .chat-trigger img:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-trigger p {
+            font-size: 0.7em;
+            color: #d81b60;
+            text-align: center;
+            max-width: 75px;
+            margin-top: 5px;
+            line-height: 1.2;
+        }
+
+        .chat-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            background: rgba(255, 243, 240, 0.7);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .message {
+            background: #f8bbd0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #f8bbd0;
+            border-radius: 20px;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: linear-gradient(135deg, #ec407a, #f06292);
+            box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                padding: 0 10px;
+            }
+
+            .upload-section, .prediction-section {
+                width: 100%;
+            }
+
+            .chat-section {
+                width: 100%;
+            }
+
+            .chat-trigger {
+                bottom: 10px;
+                right: 10px;
+            }
+
+            .chat-trigger img {
+                width: 62.5px;
+            }
+
+            .chat-trigger p {
+                font-size: 0.6em;
+                max-width: 62.5px;
+            }
+
+            .header {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .header-left {
+                margin-bottom: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .logo {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .app-name {
+                font-size: 1.8em;
+            }
+
+            .tagline {
+                font-size: 1em;
+            }
+
+            .logo-img {
+                width: 62.5px;
+            }
+
+            .patient-info {
+                margin: 5px 0;
+            }
+
+            .upload-preview-small {
+                max-height: 80px;
+            }
+
+            .prediction-image {
+                max-height: 480px;
+                width: 480px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.6);
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 80%;
+            max-width: 800px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(15px);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: #ad1457;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .mask-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .mask-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            transition: border-color 0.3s ease;
+        }
+        .mask-item.selected {
+            border-color: #ad1457;
+        }
+        .mask-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .drawing-tools {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 243, 240, 0.5);
+            padding: 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .drawing-tools label {
+            margin-right: 10px;
+            color: #ad1457;
+        }
+        #marking-canvas, #mask-canvas {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 15px;
+            background-color: white;
+            box-shadow: 0 4px 20px rgba(173, 20, 87, 0.1);
+        }
+        #mask-canvas {
+            background-color: black;
+        }
+        .feature-btn {
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .feature-btn:hover {
+            background: linear-gradient(135deg, #ec407a, #f06292);
+            box-shadow: 0 4px 15px rgba(240, 98, 146, 0.3);
+        }
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #f8bbd0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .tool-btn.active {
+            background: #f06292;
+            color: #fff;
+        }
+        .tool-btn:hover {
+            background: #f8bbd0;
+        }
+
+        #surgical-markings-modal .modal-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(248, 187, 208, 0.5));
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 12px 48px rgba(173, 20, 87, 0.2);
+        }
+        #surgical-markings-modal h2 {
+            font-family: 'Lora', serif;
+            color: #ad1457;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+        #surgical-markings-modal button {
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin: 10px 0;
+        }
+        #surgical-markings-modal button:hover {
+            background: linear-gradient(135deg, #ec407a, #f06292);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(240, 98, 146, 0.4);
+        }
+        #surgical-markings-modal .drawing-tools {
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(173, 20, 87, 0.1);
+        }
+        #surgical-markings-modal .drawing-tools label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ad1457;
+            font-weight: 500;
+        }
+        #surgical-markings-modal .tool-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(240, 98, 146, 0.5);
+            transition: all 0.3s ease;
+        }
+        #surgical-markings-modal .tool-btn.active {
+            background: linear-gradient(135deg, #f06292, #ec407a);
+            border-color: transparent;
+        }
+        #surgical-markings-modal .tool-btn:hover {
+            background: rgba(240, 98, 146, 0.2);
+        }
+        #surgical-markings-modal canvas {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.3s ease;
+        }
+        #surgical-markings-modal canvas:hover {
+            box-shadow: 0 12px 36px rgba(173, 20, 87, 0.15);
+        }
+
+        /* New styles for 3D modal */
+        #three-d-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            padding: 20px;
+        }
+        #three-d-content {
+            background: #fff;
+            margin: auto;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+        }
+        .three-d-viewer {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .three-d-label {
+            text-align: center;
+            color: #ad1457;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .close-three-d {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-three-d:hover,
+        .close-three-d:focus {
+            color: #ad1457;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <img src="/bbl_logo.png" alt="BBL Predictor Logo" class="logo-img">
+            </div>
+            <div class="app-name-container">
+                <div class="app-name">BBL-Predictor</div>
+                <span class="tagline">Enhance Your Confidence with AI Precision</span>
+            </div>
+        </div>
+        <div class="patient-info">
+            <span class="icon">👤</span> Patient: Jane Doe
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="upload-section">
+            <div class="card upload-card">
+                <h2>Upload Your Pre-Op Photo</h2>
+                <div class="upload-area" id="upload-area">
+                    <img src="https://placehold.co/200x300/cccccc/000000?text=Drag+or+Upload+Photo" alt="Upload Preview" class="upload-preview-small" id="upload-preview">
+                    <p>Drag & drop your photo or <span class="browse-link">browse</span></p>
+                    <button class="upload-btn">Upload Photo</button>
+                    <div class="progress-bar">
+                        <div class="progress"></div>
+                    </div>
+                </div>
+                <div class="adjustment-sliders">
+                    <label>Waist Adjustment</label>
+                    <input type="range" min="-50" max="50" value="0" class="slider" id="waist-slider">
+                    <label>Buttocks Adjustment</label>
+                    <input type="range" min="-50" max="50" value="0" class="slider" id="buttocks-slider">
+                </div>
+                <button class="feature-btn" id="surgical-markings-btn">Surgical Markings</button>
+                <button class="feature-btn" id="create-mask-btn">Create Mask</button>
+                <button class="predict-btn" id="predict-btn">Generate Prediction</button>
+            </div>
+        </section>
+
+        <section class="prediction-section">
+            <div class="card prediction-card">
+                <h2>Post-Op Prediction</h2>
+                <img src="https://placehold.co/200x300/cccccc/000000?text=After" alt="Prediction Image" class="prediction-image" id="after-img">
+                <p class="prediction-note">Your predicted post-op result</p>
+                <button class="feature-btn" id="view-3d-btn" style="display: none;">View in 3D</button>
+            </div>
+        </section>
+
+        <aside class="chat-section" id="chat-section">
+            <div class="card chat-card">
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input">
+                    <input type="text" placeholder="Type your details, e.g., I am 35 and have cancer" id="chat-input">
+                    <button class="send-btn" id="send-btn">Send</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div class="chat-trigger" id="chat-trigger">
+        <img src="/chatbot.png" alt="Chat Bot" id="chatbot-img">
+        <p>Click me to ask about your surgery, prices, risks and many more</p>
+    </div>
+
+    <div id="surgical-markings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-surgical-markings-modal">&times;</span>
+            <h2>Surgical Markings</h2>
+            <button id="upload-marking-image">Upload Image for Markings</button>
+            <div class="drawing-tools">
+                <label>Marking Color: <input type="color" id="marking-color" value="#ff0000"></label>
+                <label>Brush Size: <input type="range" min="1" max="10" value="3" id="marking-brush-size"></label>
+                <button class="tool-btn" id="draw-marking-btn">Draw</button>
+                <button class="tool-btn" id="erase-marking-btn">Erase</button>
+                <button id="clear-marking">Clear All</button>
+            </div>
+            <canvas id="marking-canvas" width="512" height="512"></canvas>
+            <button id="save-marking">Save Markings</button>
+        </div>
+    </div>
+
+    <div id="create-mask-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-create-mask-modal">&times;</span>
+            <h2>Create Mask (White on Black)</h2>
+            <div class="drawing-tools">
+                <label>Brush Size: <input type="range" min="1" max="20" value="5" id="mask-brush-size"></label>
+                <button class="tool-btn" id="draw-mask-btn">Draw</button>
+                <button class="tool-btn" id="erase-mask-btn">Erase</button>
+                <button id="clear-mask">Clear All</button>
+            </div>
+            <canvas id="mask-canvas" width="512" height="512"></canvas>
+            <button id="save-mask">Save Mask</button>
+        </div>
+    </div>
+
+    <!-- 3D Viewer Modal -->
+    <div id="three-d-modal" class="modal">
+        <div id="three-d-content">
+            <span class="close-three-d">&times;</span>
+            <div class="three-d-viewer-container">
+                <div class="three-d-label">Pre-Op 3D Model</div>
+                <div id="pre-3d-viewer" class="three-d-viewer"></div>
+            </div>
+            <div class="three-d-viewer-container">
+                <div class="three-d-label">Post-Op 3D Model</div>
+                <div id="post-3d-viewer" class="three-d-viewer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFile = null;
+        let markedImageBlob = null;
+        let drawnMaskBlob = null;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        const IMG_SIZE = 256;
+        let stream = null;
+
+        const uploadBtn = document.querySelector('.upload-btn');
+        const predictBtn = document.querySelector('#predict-btn');
+        const uploadPreview = document.querySelector('#upload-preview');
+        const progressBar = document.querySelector('.progress-bar');
+        const progress = document.querySelector('.progress');
+        const waistSlider = document.querySelector('#waist-slider');
+        const buttocksSlider = document.querySelector('#buttocks-slider');
+        const afterImg = document.querySelector('#after-img');
+
+        // Upload handling
+        uploadBtn.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadedFile = file;
+                    uploadPreview.src = URL.createObjectURL(file);
+                    uploadPreview.style.display = 'block';
+                    console.log('Image uploaded:', file.name);
+                }
+            };
+            fileInput.click();
+        });
+
+        // Surgical Markings Modal
+        const surgicalMarkingsBtn = document.querySelector('#surgical-markings-btn');
+        const surgicalMarkingsModal = document.querySelector('#surgical-markings-modal');
+        const closeSurgicalMarkingsModal = document.querySelector('#close-surgical-markings-modal');
+        const uploadMarkingImage = document.querySelector('#upload-marking-image');
+        const markingCanvas = document.querySelector('#marking-canvas');
+        const markingCtx = markingCanvas.getContext('2d');
+        const markingColorInput = document.querySelector('#marking-color');
+        const markingBrushSizeInput = document.querySelector('#marking-brush-size');
+        const drawMarkingBtn = document.querySelector('#draw-marking-btn');
+        const eraseMarkingBtn = document.querySelector('#erase-marking-btn');
+        const clearMarkingBtn = document.querySelector('#clear-marking');
+        const saveMarkingBtn = document.querySelector('#save-marking');
+
+        let markingColor = '#ff0000';
+        let markingBrushSize = 3;
+        let isErasingMarking = false;
+
+        markingColorInput.addEventListener('change', (e) => {
+            markingColor = e.target.value;
+        });
+        markingBrushSizeInput.addEventListener('input', (e) => {
+            markingBrushSize = e.target.value;
+        });
+
+        drawMarkingBtn.addEventListener('click', () => {
+            isErasingMarking = false;
+            drawMarkingBtn.classList.add('active');
+            eraseMarkingBtn.classList.remove('active');
+        });
+
+        eraseMarkingBtn.addEventListener('click', () => {
+            isErasingMarking = true;
+            eraseMarkingBtn.classList.add('active');
+            drawMarkingBtn.classList.remove('active');
+        });
+
+        clearMarkingBtn.addEventListener('click', () => {
+            markingCtx.clearRect(0, 0, markingCanvas.width, markingCanvas.height);
+            loadImageToMarkingCanvas(uploadedFile);
+        });
+
+        function loadImageToMarkingCanvas(file) {
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                markingCanvas.width = 512;
+                markingCanvas.height = 512;
+                markingCtx.drawImage(img, 0, 0, 512, 512);
+                console.log('Image loaded to marking canvas');
+            };
+            img.onerror = () => {
+                console.error('Failed to load image to marking canvas');
+            };
+            img.src = URL.createObjectURL(file);
+        }
+
+        markingCanvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        });
+        markingCanvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                markingCtx.beginPath();
+                markingCtx.moveTo(lastX, lastY);
+                markingCtx.lineTo(e.offsetX, e.offsetY);
+                if (isErasingMarking) {
+                    markingCtx.globalCompositeOperation = 'destination-out';
+                    markingCtx.strokeStyle = 'rgba(0,0,0,1)';
+                } else {
+                    markingCtx.globalCompositeOperation = 'source-over';
+                    markingCtx.strokeStyle = markingColor;
+                }
+                markingCtx.lineWidth = markingBrushSize;
+                markingCtx.stroke();
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+        });
+        markingCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+        markingCanvas.addEventListener('mouseout', () => { isDrawing = false; });
+
+        uploadMarkingImage.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    uploadedFile = file;
+                    loadImageToMarkingCanvas(file);
+                }
+            };
+            fileInput.click();
+        });
+
+        surgicalMarkingsBtn.addEventListener('click', () => {
+            loadImageToMarkingCanvas(uploadedFile);
+            surgicalMarkingsModal.style.display = 'block';
+            drawMarkingBtn.classList.add('active');
+            eraseMarkingBtn.classList.remove('active');
+        });
+
+        closeSurgicalMarkingsModal.addEventListener('click', () => {
+            surgicalMarkingsModal.style.display = 'none';
+        });
+
+        saveMarkingBtn.addEventListener('click', () => {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = IMG_SIZE;
+            tempCanvas.height = IMG_SIZE;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(markingCanvas, 0, 0, IMG_SIZE, IMG_SIZE);
+            tempCanvas.toBlob((blob) => {
+                markedImageBlob = blob;
+                uploadPreview.src = URL.createObjectURL(blob);
+                uploadPreview.style.display = 'block';
+                surgicalMarkingsModal.style.display = 'none';
+                console.log('Markings saved');
+            }, 'image/png');
+        });
+
+        // Create Mask Modal
+        const createMaskBtn = document.querySelector('#create-mask-btn');
+        const createMaskModal = document.querySelector('#create-mask-modal');
+        const closeCreateMaskModal = document.querySelector('#close-create-mask-modal');
+        const maskCanvas = document.querySelector('#mask-canvas');
+        const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+        const maskBrushSizeInput = document.querySelector('#mask-brush-size');
+        const drawMaskBtn = document.querySelector('#draw-mask-btn');
+        const eraseMaskBtn = document.querySelector('#erase-mask-btn');
+        const clearMaskBtn = document.querySelector('#clear-mask');
+        const saveMaskBtn = document.querySelector('#save-mask');
+
+        maskCtx.fillStyle = 'black';
+        maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+
+        let maskBrushSize = 5;
+        let isErasingMask = false;
+
+        maskBrushSizeInput.addEventListener('input', (e) => {
+            maskBrushSize = e.target.value;
+        });
+
+        drawMaskBtn.addEventListener('click', () => {
+            isErasingMask = false;
+            drawMaskBtn.classList.add('active');
+            eraseMaskBtn.classList.remove('active');
+        });
+
+        eraseMaskBtn.addEventListener('click', () => {
+            isErasingMask = true;
+            eraseMaskBtn.classList.add('active');
+            drawMaskBtn.classList.remove('active');
+        });
+
+        clearMaskBtn.addEventListener('click', () => {
+            maskCtx.fillStyle = 'black';
+            maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+        });
+
+        maskCanvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        });
+        maskCanvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                maskCtx.beginPath();
+                maskCtx.moveTo(lastX, lastY);
+                maskCtx.lineTo(e.offsetX, e.offsetY);
+                maskCtx.strokeStyle = isErasingMask ? '#000000' : '#ffffff';
+                maskCtx.lineWidth = maskBrushSize;
+                maskCtx.stroke();
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+        });
+        maskCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+        maskCanvas.addEventListener('mouseout', () => { isDrawing = false; });
+
+        createMaskBtn.addEventListener('click', () => {
+            createMaskModal.style.display = 'block';
+            drawMaskBtn.classList.add('active');
+            eraseMaskBtn.classList.remove('active');
+        });
+
+        closeCreateMaskModal.addEventListener('click', () => {
+            createMaskModal.style.display = 'none';
+        });
+
+        saveMaskBtn.addEventListener('click', () => {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = IMG_SIZE;
+            tempCanvas.height = IMG_SIZE;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(maskCanvas, 0, 0, IMG_SIZE, IMG_SIZE);
+            tempCanvas.toBlob((blob) => {
+                drawnMaskBlob = blob;
+                createMaskModal.style.display = 'none';
+                console.log('Mask saved');
+            }, 'image/png');
+        });
+
+        // Predict function
+        function uploadAndPredict() {
+            if (!uploadedFile && !markedImageBlob) {
+                alert('Please upload an image before generating a prediction.');
+                console.error('No image uploaded for prediction');
+                return;
+            }
+
+            progressBar.style.display = 'block';
+            progress.style.width = '0';
+            const formData = new FormData();
+
+            formData.append('input_image', markedImageBlob || uploadedFile, 'input.png');
+            formData.append('waist', waistSlider.value);
+            formData.append('buttocks', buttocksSlider.value);
+
+            if (drawnMaskBlob) {
+                formData.append('mask_image', drawnMaskBlob, 'mask.png');
+            }
+
+            fetch('http://localhost:5000/api/glutevia/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.error) throw new Error(data.error);
+                afterImg.src = `data:image/png;base64,${data.image}`;
+                afterImg.style.display = 'block';
+                document.querySelector('#view-3d-btn').style.display = 'block';
+                threeDPreUrl = data['3d_pre_url'];
+                threeDPostUrl = data['3d_post_url'];
+                progress.style.width = '100%';
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                    progress.style.width = '0';
+                }, 500);
+                console.log('Prediction successful, image set:', afterImg.src.substring(0, 50) + '...');
+            })
+            .catch(error => {
+                alert(`Prediction failed: ${error.message}`);
+                console.error('Prediction error:', error);
+                progressBar.style.display = 'none';
+            });
+        }
+
+        predictBtn.addEventListener('click', uploadAndPredict);
+
+        // Chat functionality
+        const chatTrigger = document.querySelector('#chat-trigger');
+        const chatSection = document.querySelector('#chat-section');
+        const chatInput = document.querySelector('#chat-input');
+        const chatMessages = document.querySelector('#chat-messages');
+        const sendBtn = document.querySelector('#send-btn');
+
+        chatTrigger.addEventListener('click', () => {
+            chatSection.style.display = 'block';
+            chatTrigger.style.display = 'none';
+            chatSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        sendBtn.addEventListener('click', () => {
+            const inputText = chatInput.value.trim();
+            if (!inputText) return;
+
+            const imageBase64 = afterImg.src ? afterImg.src.split(',')[1] : '';
+            if (!imageBase64) {
+                console.error('No predicted image available for chat');
+                const message = document.createElement('p');
+                message.className = 'message';
+                message.textContent = 'Error: No predicted image available. Please generate a prediction first.';
+                chatMessages.appendChild(message);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return;
+            }
+
+            fetch('http://localhost:5000/api/glutevia/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageBase64, message: inputText })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.error) throw new Error(data.error);
+                const message = document.createElement('p');
+                message.className = 'message';
+                message.textContent = data.response || 'No response from server.';
+                chatMessages.appendChild(message);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                chatInput.value = '';
+                console.log('Chat response received');
+            })
+            .catch(error => {
+                console.error('Chat error:', error);
+                const message = document.createElement('p');
+                message.className = 'message';
+                message.textContent = `Error: ${error.message}`;
+                chatMessages.appendChild(message);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+
+        // 3D Viewer Logic
+        let threeDPreUrl = '';
+        let threeDPostUrl = '';
+        const view3dBtn = document.querySelector('#view-3d-btn');
+        const threeDModal = document.querySelector('#three-d-modal');
+        const close3d = document.querySelector('.close-three-d');
+
+        view3dBtn.addEventListener('click', () => {
+            threeDModal.style.display = 'block';
+            init3DViewer('pre-3d-viewer', threeDPreUrl);
+            init3DViewer('post-3d-viewer', threeDPostUrl);
+        });
+
+        close3d.addEventListener('click', () => {
+            threeDModal.style.display = 'none';
+        });
+
+        function init3DViewer(containerId, modelUrl) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';  // Clear if reusing
+
+            const width = container.clientWidth || 500;  // Fallback
+            const height = container.clientHeight || 400;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });  // Alpha for transparent bg if needed
+            renderer.setSize(width, height);
+            renderer.setClearColor(0xcccccc, 1);  // Gray background for debugging (change to 0x000000 once fixed)
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;  // Better color handling
+            renderer.outputColorSpace = THREE.SRGBColorSpace;  // Proper encoding for GLB colors
+            renderer.toneMappingExposure = 1.0;  // Adjust if overexposed (try 0.8 if still white)
+            container.appendChild(renderer.domElement);
+
+            // Improved Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);  // Softer ambient
+            scene.add(ambientLight);
+            const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);  // Better fill light
+            hemisphereLight.position.set(0, 20, 0);
+            scene.add(hemisphereLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);  // Brighter directional
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            // Debug Axes (remove once fixed)
+            const axesHelper = new THREE.AxesHelper(5);  // Red (X), Green (Y), Blue (Z) axes to confirm rendering
+            scene.add(axesHelper);
+
+            // Load model
+            const loader = new THREE.GLTFLoader();
+            loader.load(modelUrl, (gltf) => {
+                const model = gltf.scene;
+                scene.add(model);
+
+                // Auto-center and scale
+                const box = new THREE.Box3().setFromObject(model);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3()).length();
+                model.position.sub(center);
+                camera.position.set(0, 0, size * 1.5);
+                camera.lookAt(0, 0, 0);
+
+                console.log(`Model loaded in ${containerId}: bounding size ${size}, centered at ${center}`);
+
+                // Controls
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+
+                // Animate
+                function animate() {
+                    requestAnimationFrame(animate);
+                    controls.update();
+                    renderer.render(scene, camera);
+                }
+                animate();
+            }, undefined, (error) => {
+                console.error(`3D load error in ${containerId}:`, error);
+                container.innerHTML = '<p style="color: red;">Error loading 3D model - check console</p>';
+            });
+        }
+
+        // Resize listeners for responsiveness
+        window.addEventListener('resize', () => {
+            if (threeDModal.style.display === 'block') {
+                init3DViewer('pre-3d-viewer', threeDPreUrl);
+                init3DViewer('post-3d-viewer', threeDPostUrl);
+            }
+        });
+
+        // Debug library loading
+        window.addEventListener('load', () => {
+            const logoImg = document.querySelector('.logo-img');
+            const chatbotImg = document.querySelector('#chatbot-img');
+            if (!logoImg.complete || logoImg.naturalWidth === 0) {
+                console.error('Logo image failed to load. Check path: /bbl_logo.png');
+            }
+            if (!chatbotImg.complete || chatbotImg.naturalWidth === 0) {
+                console.error('Chatbot image failed to load. Check path: /chatbot.png');
+            }
+        });
+    </script>
+</body>
+</html>

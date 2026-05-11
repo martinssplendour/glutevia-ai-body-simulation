@@ -1,0 +1,38 @@
+# Core dependencies
+Flask==3.0.3
+flask-cors==4.0.1
+python-dotenv==1.0.1
+Werkzeug==3.0.3
+
+# Image and data processing
+Pillow==10.4.0
+numpy==1.26.4
+scipy==1.13.1
+matplotlib==3.9.2
+scikit-image==0.24.0
+
+# Deep learning
+torch==2.3.1
+torchvision==0.18.1
+
+# Diffusion and generative models
+diffusers==0.30.2
+transformers==4.44.2
+accelerate==0.33.0
+trimesh==4.4.0
+
+# Video processing
+moviepy==1.0.3
+
+# OpenAI SDK
+openai
+
+# Google Generative AI SDK (new official one)
+google-genai==0.6.0
+
+# Utilities
+requests==2.32.3
+urllib3==2.2.2
+
+# Environment management
+python-dotenv==1.0.1

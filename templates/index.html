@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI GLUTEOPLASTY - Transform Your Beauty</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'Poppins',sans-serif;
+            background:#fffaf5; color:#333; line-height:1.6;
+        }
+
+        .header { display:flex; justify-content:space-between; align-items:center;
+            padding:20px 40px; background:#ffebee; box-shadow:0 2px 10px rgba(0,0,0,.1);
+            position:sticky; top:0; z-index:1000; }
+        .header-left { display:flex; align-items:center; }
+        .logo-img { width:75px; }
+        .app-name { font-family:'Lora',serif; color:#ad1457; font-size:2.25em; font-weight:700; }
+        .tagline { font-family:'Lora',serif; font-style:italic; color:#d81b60; font-size:1.1em; margin-top:5px; }
+        .patient-info { font-size:.9em; color:#757575; }
+        .patient-info .icon { margin-right:5px; }
+
+        .main-container { display:flex; justify-content:space-between;
+            max-width:1200px; margin:40px auto; gap:30px; padding:0 20px; }
+
+        .card { background:rgba(255,255,255,.8); border-radius:20px; padding:30px;
+            box-shadow:0 8px 32px rgba(0,0,0,.1); backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,.18); transition:transform .3s; }
+        .card:hover { transform:translateY(-5px); }
+
+        .upload-section { flex:0.5; }
+        .upload-card h2 { font-family:'Lora',serif; color:#ad1457; margin-bottom:20px; text-align:center; }
+        .upload-area { text-align:center; padding:20px; border:2px dashed #f8bbd0;
+            border-radius:10px; background:rgba(255,243,240,.7); margin-bottom:20px;
+            backdrop-filter:blur(5px); }
+        .upload-preview-small { max-height:100px; object-fit:contain; border-radius:10px;
+            margin-bottom:10px; display:none; }
+        .browse-link { color:#d81b60; cursor:pointer; text-decoration:underline; }
+        .upload-btn { background:linear-gradient(135deg,#f06292,#ec407a); color:#fff;
+            border:none; padding:10px 20px; border-radius:25px; cursor:pointer;
+            font-weight:600; transition:.3s; }
+        .upload-btn:hover { background:linear-gradient(135deg,#ec407a,#f06292);
+            box-shadow:0 4px 15px rgba(240,98,146,.3); }
+
+        .progress-bar { width:100%; height:5px; background:#eee; border-radius:5px;
+            margin-top:10px; overflow:hidden; display:none; }
+        .progress { height:100%; background:#f06292; width:0; transition:.3s; }
+
+        .adjustment-sliders { margin:20px 0; }
+        .adjustment-sliders label { display:block; font-size:.9em; color:#757575; margin-bottom:5px; }
+        .slider { width:100%; margin-bottom:15px; accent-color:#f06292; }
+
+        .predict-btn { background:linear-gradient(135deg,#ad1457,#880e4f); color:#fff;
+            border:none; padding:12px 25px; border-radius:25px; cursor:pointer;
+            width:100%; font-weight:600; transition:.3s; }
+        .predict-btn:hover { background:linear-gradient(135deg,#880e4f,#ad1457);
+            box-shadow:0 4px 15px rgba(173,20,87,.3); }
+
+        .prediction-section { flex:1; }
+        .prediction-card { height:100%; display:flex; flex-direction:column; justify-content:center; }
+        .prediction-card h2 { font-family:'Lora',serif; color:#ad1457; margin-bottom:20px; text-align:center; }
+        .prediction-image { max-height:450px; width:450px; object-fit:contain;
+            border-radius:10px; margin:0 auto; display:none; }
+        .prediction-note { text-align:center; color:#757575; font-size:.9em; margin-top:10px; }
+
+        .chat-section { margin-top:20px; display:none; }
+        .chat-trigger { position:fixed; bottom:20px; right:20px; cursor:pointer;
+            display:flex; flex-direction:column; align-items:center; }
+        .chat-trigger img { width:75px; border-radius:50%; box-shadow:0 4px 10px rgba(0,0,0,.1);
+            transition:transform .3s; }
+        .chat-trigger img:hover { transform:scale(1.1); }
+        .chat-trigger p { font-size:.7em; color:#d81b60; text-align:center;
+            max-width:75px; margin-top:5px; line-height:1.2; }
+
+        .chat-card { background:rgba(255,255,255,.8); border-radius:20px; padding:20px;
+            box-shadow:0 8px 32px rgba(0,0,0,.1); backdrop-filter:blur(10px);
+            border:1px solid rgba(255,255,255,.18); }
+        .chat-messages { height:200px; overflow-y:auto; background:rgba(255,243,240,.7);
+            border-radius:10px; padding:10px; margin-bottom:10px; backdrop-filter:blur(5px); }
+        .message { background:#f8bbd0; padding:8px 12px; border-radius:10px;
+            margin-bottom:10px; font-size:.9em; }
+        .chat-input { display:flex; gap:10px; }
+        .chat-input input { flex:1; padding:8px; border:1px solid #f8bbd0;
+            border-radius:20px; font-size:.9em; background:rgba(255,255,255,.6);
+            backdrop-filter:blur(5px); }
+        .send-btn { background:linear-gradient(135deg,#f06292,#ec407a); color:#fff;
+            border:none; padding:8px 15px; border-radius:20px; cursor:pointer;
+            transition:.3s; }
+        .send-btn:hover { background:linear-gradient(135deg,#ec407a,#f06292);
+            box-shadow:0 4px 15px rgba(240,98,146,.3); }
+
+        /* ---------- MODAL COMMON ---------- */
+        .modal {
+            display:none; position:fixed; z-index:1000; left:0; top:0;
+            width:100%; height:100%; overflow:hidden;
+            background:rgba(0,0,0,.4); align-items:center; justify-content:center;
+            padding:20px;
+        }
+        .modal-content {
+            background:rgba(255,255,255,.6); border-radius:20px;
+            padding:30px; border:1px solid rgba(255,255,255,.18);
+            box-shadow:0 8px 32px rgba(0,0,0,.1); backdrop-filter:blur(15px);
+            width:90%; max-width:65vw; max-height:90vh; overflow:hidden;
+            display:flex; flex-direction:column; align-items:center;
+            position:relative;
+        }
+        .close {
+            position:absolute; top:15px; right:20px; color:#aaa;
+            font-size:28px; font-weight:bold; cursor:pointer;
+        }
+        .close:hover { color:#ad1457; }
+
+        .drawing-tools {
+            margin-bottom:15px; display:flex; align-items:center; gap:8px;
+            background:rgba(255,243,240,.5); padding:10px 15px; border-radius:15px;
+            backdrop-filter:blur(5px); width:100%; justify-content:center;
+            flex-wrap:wrap; font-size:0.9em;
+        }
+        .drawing-tools label { margin-right:5px; color:#ad1457; white-space:nowrap; }
+        .color-presets { display:flex; gap:5px; }
+        .color-preset {
+            width:24px; height:24px; border-radius:50%; border:2px solid #fff;
+            cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,.2);
+            transition:transform .2s;
+        }
+        .color-preset:hover { transform:scale(1.2); }
+
+        #marking-canvas, #mask-canvas {
+            border:1px solid rgba(255,255,255,.18); border-radius:15px;
+            background:white; box-shadow:0 4px 20px rgba(173,20,87,.1);
+            max-width:100%; height:auto; margin-top:15px;
+        }
+        #mask-canvas { background:black; }
+
+        .feature-btn {
+            background:linear-gradient(135deg,#f06292,#ec407a); color:#fff;
+            border:none; padding:8px 16px; border-radius:25px; cursor:pointer;
+            font-weight:600; transition:.3s; margin:3px; font-size:0.85em;
+        }
+        .feature-btn.active { background:linear-gradient(135deg,#ad1457,#880e4f); }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width:768px){
+            .main-container{flex-direction:column;padding:0 10px;}
+            .header{flex-direction:column;padding:15px;}
+            .header-left{margin-bottom:10px;flex-direction:column;align-items:flex-start;}
+            .logo{margin-bottom:10px;}
+            .app-name{font-size:1.8em;}
+            .tagline{font-size:1em;}
+            .logo-img{width:62.5px;}
+            .modal-content{width:95%;padding:20px;}
+            .drawing-tools{flex-direction:column;align-items:stretch;font-size:0.8em;}
+            .color-presets{gap:8px; justify-content:center;}
+            .feature-btn{width:100%;margin:4px 0;}
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo"><img class="logo-img" src="/bbl_logo.png" alt="Logo"></div>
+            <div class="app-name-container">
+                <span class="app-name">AI GLUTEOPLASTY</span>
+                <span class="tagline">Transform Your Beauty</span>
+            </div>
+        </div>
+        <div class="patient-info"><span class="icon">User</span> Patient ID: 12345 | Age: 30 | Gender: Female</div>
+    </div>
+
+    <div class="main-container">
+        <div class="upload-section">
+            <div class="card upload-card">
+                <h2>Upload Your Image</h2>
+                <div class="upload-area">
+                    <img id="upload-preview" class="upload-preview-small" alt="Uploaded Image Preview">
+                    <p>Drag and drop your image here or <span class="browse-link">browse</span></p>
+                    <input type="file" id="image-upload" accept="image/*" style="display:none;">
+                    <button class="upload-btn">Upload Image</button>
+                </div>
+                <div class="adjustment-sliders">
+                    <label for="waist-slider">Waist Adjustment</label>
+                    <input type="range" id="waist-slider" class="slider" min="-50" max="50" value="0">
+                    <label for="buttocks-slider">Buttocks Adjustment</label>
+                    <input type="range" id="buttocks-slider" class="slider" min="-50" max="50" value="0">
+                </div>
+                <button id="create-mask-btn" class="feature-btn">Create Mask</button>
+                <button id="mark-image-btn" class="feature-btn">Mark Image</button>
+                <button id="predict-btn" class="predict-btn">Generate Prediction</button>
+                <div class="progress-bar" id="progress-bar"><div class="progress" id="progress"></div></div>
+            </div>
+        </div>
+
+        <div class="prediction-section">
+            <div class="card prediction-card">
+                <h2>Prediction Result</h2>
+                <img id="after-img" class="prediction-image" alt="Prediction Result">
+                <button id="view-3d-btn" class="feature-btn" style="display:none;">View in 3D</button>
+                <button id="view-3d-video-btn" class="feature-btn" style="display:none;">3D Model Video</button>
+                <p class="prediction-note">Your AI-generated post-operative preview will appear here.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-section" class="chat-section">
+        <div class="card chat-card">
+            <h2>Chat with AI</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Ask about your prediction...">
+                <button id="send-btn" class="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-trigger" id="chat-trigger">
+        <img src="/chatbot.png" alt="Chatbot" id="chatbot-img">
+        <p>Chat with our AI assistant</p>
+    </div>
+
+    <!-- SURGICAL MARKINGS MODAL WITH COLOR PALETTE -->
+    <div id="mark-image-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-mark-image">×</span>
+            <h2>Surgical Markings</h2>
+
+            <div class="drawing-tools">
+                <label>Color:</label>
+                <input type="color" id="color-picker" value="#ff0000">
+                <div class="color-presets">
+                    <button class="color-preset" style="background:#ff0000" data-color="#ff0000"></button>
+                    <button class="color-preset" style="background:#0000ff" data-color="#0000ff"></button>
+                    <button class="color-preset" style="background:#00ff00" data-color="#00ff00"></button>
+                    <button class="color-preset" style="background:#ffff00" data-color="#ffff00"></button>
+                    <button class="color-preset" style="background:#000000" data-color="#000000"></button>
+                </div>
+
+                <label>Size:</label>
+                <input type="range" id="brush-size" min="1" max="30" value="5">
+
+                <label>Opacity:</label>
+                <input type="range" id="opacity-slider" min="20" max="100" value="100">
+
+                <button id="draw-btn" class="feature-btn active">Draw</button>
+                <button id="erase-btn" class="feature-btn">Erase</button>
+                <button id="clear-btn" class="feature-btn">Clear</button>
+                <button id="save-marked-btn" class="feature-btn">Save</button>
+            </div>
+
+            <canvas id="marking-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- CREATE MASK MODAL (unchanged) -->
+    <div id="create-mask-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-create-mask">×</span>
+            <h2>Create Mask</h2>
+            <div class="drawing-tools">
+                <label>Brush Size:</label>
+                <input type="range" id="mask-brush-size" min="1" max="30" value="5">
+                <button id="mask-draw-btn" class="feature-btn active">Draw</button>
+                <button id="mask-erase-btn" class="feature-btn">Erase</button>
+                <button id="mask-clear-btn" class="feature-btn">Clear</button>
+                <button id="mask-save-btn" class="feature-btn">Save</button>
+            </div>
+            <canvas id="mask-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- 3D & VIDEO MODALS (unchanged) -->
+    <div id="three-d-modal" class="modal">
+        <div class="modal-content">
+            <span class="close close-three-d">×</span>
+            <div style="display:flex;flex-direction:column;align-items:center;width:50%;">
+                <div class="viewer-label">Before (Pre-Operative)</div>
+                <div id="pre-3d-viewer" class="three-d-viewer"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;width:50%;">
+                <div class="viewer-label">After (Post-Operative)</div>
+                <div id="post-3d-viewer" class="three-d-viewer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="video-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-video">×</span>
+            <h2>3D Model Video</h2>
+            <video id="video-player" controls style="width:100%;max-width:800px;border-radius:10px;"></video>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://esm.sh/three@0.169.0';
+        import { GLTFLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js';
+
+        let uploadedFile = null, markedImageBlob = null, drawnMaskBlob = null;
+        let sessionId = null;
+
+        // CANVAS
+        const markingCanvas = document.getElementById('marking-canvas');
+        const markingCtx = markingCanvas.getContext('2d');
+        const maskCanvas = document.getElementById('mask-canvas');
+        const maskCtx = maskCanvas.getContext('2d');
+
+        // UI
+        const imageUpload = document.querySelector('#image-upload');
+        const uploadPreview = document.querySelector('#upload-preview');
+        const browseLink = document.querySelector('.browse-link');
+        const uploadBtn = document.querySelector('.upload-btn');
+        const predictBtn = document.querySelector('#predict-btn');
+        const waistSlider = document.querySelector('#waist-slider');
+        const buttocksSlider = document.querySelector('#buttocks-slider');
+        const progressBar = document.querySelector('#progress-bar');
+        const progress = document.querySelector('#progress');
+        const afterImg = document.querySelector('#after-img');
+        const view3dBtn = document.querySelector('#view-3d-btn');
+        const view3dVideoBtn = document.querySelector('#view-3d-video-btn');
+
+        // MARK IMAGE
+        const markImageModal = document.getElementById('mark-image-modal');
+        const closeMarkImage = document.getElementById('close-mark-image');
+        const colorPicker = document.getElementById('color-picker');
+        const brushSizeInput = document.getElementById('brush-size');
+        const opacitySlider = document.getElementById('opacity-slider');
+        const drawBtn = document.getElementById('draw-btn');
+        const eraseBtn = document.getElementById('erase-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const saveMarkedBtn = document.getElementById('save-marked-btn');
+        let isErasing = false;
+        let currentColor = '#ff0000';
+
+        // COLOR PRESETS
+        document.querySelectorAll('.color-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentColor = btn.dataset.color;
+                colorPicker.value = currentColor;
+            });
+        });
+        colorPicker.addEventListener('input', e => currentColor = e.target.value);
+
+        // CANVAS RESIZE
+        function fitCanvasToModal(canvas) {
+            const modal = canvas.closest('.modal-content');
+            const maxW = modal.clientWidth * 0.92;
+            const maxH = window.innerHeight * 0.65;
+            const size = Math.min(maxW, maxH);
+            canvas.width = size;
+            canvas.height = size;
+            canvas.style.width = size + 'px';
+            canvas.style.height = size + 'px';
+        }
+
+        window.addEventListener('resize', () => {
+            if (markImageModal.style.display === 'flex') fitCanvasToModal(markingCanvas);
+            if (document.getElementById('create-mask-modal').style.display === 'flex') fitCanvasToModal(maskCanvas);
+        });
+
+        // INIT MARK CANVAS
+        function initMarkingCanvas() {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.src = uploadPreview.src;
+            img.onload = () => {
+                fitCanvasToModal(markingCanvas);
+                markingCtx.drawImage(img, 0, 0, markingCanvas.width, markingCanvas.height);
+            };
+        }
+
+        // MARK IMAGE MODAL
+        document.getElementById('mark-image-btn').addEventListener('click', () => {
+            if (!uploadedFile) return alert('Upload an image first.');
+            markImageModal.style.display = 'flex';
+            initMarkingCanvas();
+        });
+        closeMarkImage.addEventListener('click', () => markImageModal.style.display = 'none');
+
+        drawBtn.addEventListener('click', () => { isErasing = false; drawBtn.classList.add('active'); eraseBtn.classList.remove('active'); });
+        eraseBtn.addEventListener('click', () => { isErasing = true; eraseBtn.classList.add('active'); drawBtn.classList.remove('active'); });
+        clearBtn.addEventListener('click', initMarkingCanvas);
+
+        saveMarkedBtn.addEventListener('click', () => {
+            markingCanvas.toBlob(blob => {
+                markedImageBlob = blob;
+                uploadPreview.src = URL.createObjectURL(blob);
+                uploadPreview.style.display = 'block';
+                markImageModal.style.display = 'none';
+            });
+        });
+
+        // DRAWING LOGIC
+        let isDrawing = false, lastX = 0, lastY = 0;
+        function getMousePos(canvas, e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        markingCanvas.addEventListener('mousedown', e => {
+            isDrawing = true;
+            const p = getMousePos(markingCanvas, e);
+            lastX = p.x; lastY = p.y;
+        });
+
+        markingCanvas.addEventListener('mousemove', e => {
+            if (!isDrawing) return;
+            const p = getMousePos(markingCanvas, e);
+            markingCtx.globalAlpha = opacitySlider.value / 100;
+            markingCtx.beginPath();
+            markingCtx.moveTo(lastX, lastY);
+            markingCtx.lineTo(p.x, p.y);
+            markingCtx.strokeStyle = isErasing ? 'rgba(0,0,0,0)' : currentColor;
+            markingCtx.lineWidth = brushSizeInput.value;
+            markingCtx.lineCap = 'round';
+            markingCtx.globalCompositeOperation = isErasing ? 'destination-out' : 'source-over';
+            markingCtx.stroke();
+            lastX = p.x; lastY = p.y;
+        });
+
+        ['mouseup', 'mouseout'].forEach(ev => markingCanvas.addEventListener(ev, () => isDrawing = false));
+
+        // MASK MODAL (unchanged logic)
+        const createMaskModal = document.getElementById('create-mask-modal');
+        const closeCreateMask = document.getElementById('close-create-mask');
+        const maskBrushSize = document.getElementById('mask-brush-size');
+        const maskDrawBtn = document.getElementById('mask-draw-btn');
+        const maskEraseBtn = document.getElementById('mask-erase-btn');
+        const maskClearBtn = document.getElementById('mask-clear-btn');
+        const maskSaveBtn = document.getElementById('mask-save-btn');
+        let isErasingMask = false;
+
+        function initMaskCanvas() {
+            fitCanvasToModal(maskCanvas);
+            maskCtx.fillStyle = 'black';
+            maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+        }
+
+        document.getElementById('create-mask-btn').addEventListener('click', () => {
+            createMaskModal.style.display = 'flex';
+            initMaskCanvas();
+        });
+        closeCreateMask.addEventListener('click', () => createMaskModal.style.display = 'none');
+
+        maskDrawBtn.addEventListener('click', () => { isErasingMask = false; maskDrawBtn.classList.add('active'); maskEraseBtn.classList.remove('active'); });
+        maskEraseBtn.addEventListener('click', () => { isErasingMask = true; maskEraseBtn.classList.add('active'); maskDrawBtn.classList.remove('active'); });
+        maskClearBtn.addEventListener('click', initMaskCanvas);
+        maskSaveBtn.addEventListener('click', () => {
+            maskCanvas.toBlob(blob => { drawnMaskBlob = blob; createMaskModal.style.display = 'none'; });
+        });
+
+        maskCanvas.addEventListener('mousedown', e => { isDrawing = true; const p = getMousePos(maskCanvas, e); lastX = p.x; lastY = p.y; });
+        maskCanvas.addEventListener('mousemove', e => {
+            if (!isDrawing) return;
+            const p = getMousePos(maskCanvas, e);
+            maskCtx.beginPath();
+            maskCtx.moveTo(lastX, lastY);
+            maskCtx.lineTo(p.x, p.y);
+            maskCtx.strokeStyle = isErasingMask ? 'black' : 'white';
+            maskCtx.lineWidth = maskBrushSize.value;
+            maskCtx.lineCap = 'round';
+            maskCtx.stroke();
+            lastX = p.x; lastY = p.y;
+        });
+        ['mouseup', 'mouseout'].forEach(ev => maskCanvas.addEventListener(ev, () => isDrawing = false));
+
+        // UPLOAD
+        browseLink.addEventListener('click', () => imageUpload.click());
+        uploadBtn.addEventListener('click', () => imageUpload.click());
+        imageUpload.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            uploadedFile = file;
+            const reader = new FileReader();
+            reader.onload = ev => { uploadPreview.src = ev.target.result; uploadPreview.style.display = 'block'; };
+            reader.readAsDataURL(file);
+        });
+
+        // PREDICTION
+        predictBtn.addEventListener('click', () => {
+            if (!uploadedFile && !markedImageBlob) return alert('Upload an image first.');
+            progressBar.style.display = 'block'; progress.style.width = '0';
+            const fd = new FormData();
+            fd.append('input_image', markedImageBlob || uploadedFile, 'input.png');
+            fd.append('waist', waistSlider.value);
+            fd.append('buttocks', buttocksSlider.value);
+            if (drawnMaskBlob) fd.append('mask_image', drawnMaskBlob, 'mask.png');
+
+            fetch('http://localhost:5000/api/glutevia/predict', { method:'POST', body:fd })
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(d => {
+                    afterImg.src = `data:image/png;base64,${d.image}`;
+                    afterImg.style.display = 'block';
+                    sessionId = d.metrics.session_id;
+                    view3dBtn.style.display = view3dVideoBtn.style.display = 'block';
+                    progress.style.width = '100%';
+                    setTimeout(() => { progressBar.style.display = 'none'; progress.style.width = '0'; }, 500);
+                })
+                .catch(() => { alert('Prediction failed'); progressBar.style.display = 'none'; });
+        });
+
+        // CHAT
+        document.getElementById('chat-trigger').addEventListener('click', () => {
+            document.getElementById('chat-section').style.display = 'block';
+            document.getElementById('chat-trigger').style.display = 'none';
+        });
+
+        document.getElementById('send-btn').addEventListener('click', () => {
+            const msg = document.getElementById('chat-input').value.trim();
+            if (!msg || !afterImg.src) return;
+            fetch('http://localhost:5000/api/glutevia/chat', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({image: afterImg.src.split(',')[1], message: msg})
+            })
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(d => {
+                const m = document.createElement('p'); m.className = 'message'; m.textContent = d.response || 'No reply';
+                document.getElementById('chat-messages').appendChild(m);
+                document.getElementById('chat-messages').scrollTop = 1e9;
+                document.getElementById('chat-input').value = '';
+            });
+        });
+
+        // 3D & VIDEO (unchanged – kept minimal for brevity)
+        view3dBtn.addEventListener('click', () => alert('3D view not implemented in this demo'));
+        view3dVideoBtn.addEventListener('click', () => alert('3D video not implemented in this demo'));
+    </script>
+</body>
+</html>

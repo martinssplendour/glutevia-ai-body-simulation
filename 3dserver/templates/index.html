@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBL Predictor</title>
+    <style>
+        /* FIX: Ensure the body and viewer have defined dimensions */
+        body { 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            font-family: sans-serif; 
+            background-color: #f0f0f0; /* Light background for visibility */
+        }
+        #controls { 
+            padding: 10px; 
+            background-color: #ffffff; 
+            border-bottom: 1px solid #ccc; 
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        #3d-viewer { 
+            flex-grow: 1; 
+            background-color: #cccccc; /* Grey background for the viewer area */
+            width: 100%;
+            min-height: 500px; /* Ensure a minimum height */
+        }
+        canvas { 
+            display: block; 
+            width: 100% !important; 
+            height: 100% !important; 
+        }
+        /* Style for inputs (not fully implemented in JS but useful for layout) */
+        input[type="range"] { width: 150px; }
+        .input-group { display: flex; align-items: center; gap: 5px; }
+        
+        #results-pane {
+            padding: 10px;
+            background-color: #ffffff;
+            border-top: 1px solid #ccc;
+            text-align: center;
+        }
+        #image-comparison {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        #image-comparison img {
+            max-width: 45%;
+            border: 1px solid #000;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <input type="file" id="input-image-file" accept="image/*" required>
+        
+        <div class="input-group">
+            <label for="waist-range">Waist:</label>
+            <input type="range" id="waist-range" min="-50" max="50" value="0">
+            <span id="waist-value">0</span>
+        </div>
+        
+        <div class="input-group">
+            <label for="buttocks-range">Buttocks:</label>
+            <input type="range" id="buttocks-range" min="-50" max="50" value="0">
+            <span id="buttocks-value">0</span>
+        </div>
+        
+        <button id="predict-button">Generate & Visualize 3D</button>
+    </div>
+
+    <div id="3d-viewer"></div>
+
+    <div id="results-pane">
+        <h3>Prediction Results</h3>
+        <p>Loading 3D model: <strong id="model-status">/3d/pre_model.glb</strong></p>
+        <div id="image-comparison">
+            <div id="input-img-container">
+                <p>Input Image</p>
+                <img id="input-img" src="" style="display:none; max-height: 200px;">
+            </div>
+            <div id="output-img-container">
+                <p>Predicted Image</p>
+                <img id="output-img" src="" style="display:none; max-height: 200px;">
+            </div>
+        </div>
+        <p id="metrics"></p>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://esm.sh/three@0.169.0';
+        import { GLTFLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js';
+
+        let scene, camera, renderer, controls;
+        let currentModel = null;
+        const container = document.getElementById('3d-viewer');
+        const modelStatusElement = document.getElementById('model-status');
+
+        function init3DViewer() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xcccccc); // Set a visible background
+
+            // Camera (FIX: Initialize using the container's actual size)
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            directionalLight.position.set(0, 5, 5);
+            directionalLight.target.position.set(0, 0, 0);
+            scene.add(directionalLight);
+
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true; 
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = false;
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+            });
+        }
+
+        function loadModel(modelUrl) {
+            modelStatusElement.textContent = `Loading: ${modelUrl}`;
+
+            if (currentModel) {
+                scene.remove(currentModel);
+                currentModel = null;
+            }
+
+            const loader = new GLTFLoader();
+            loader.load(
+                modelUrl,
+                (gltf) => {
+                    currentModel = gltf.scene;
+                    scene.add(currentModel);
+                    
+                    // Center the model and adjust scale/position for better viewing
+                    const box = new THREE.Box3().setFromObject(currentModel);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const fitScale = 5 / maxDim; // Fit model into camera view
+                    
+                    currentModel.scale.set(fitScale, fitScale, fitScale);
+                    currentModel.position.sub(center.multiplyScalar(fitScale));
+                    currentModel.position.y += size.y * fitScale / 2; // Lift to sit on origin plane
+                    
+                    modelStatusElement.textContent = `Loaded successfully: ${modelUrl}`;
+                },
+                (xhr) => {
+                    modelStatusElement.textContent = `Loading: ${modelUrl} (${(xhr.loaded / xhr.total * 100).toFixed(0)}% loaded)`;
+                },
+                (error) => {
+                    console.error('Error loading GLB model:', error);
+                    modelStatusElement.textContent = `ERROR loading: ${modelUrl}`;
+                }
+            );
+        }
+
+        async function handlePrediction() {
+            const imageFile = document.getElementById('input-image-file').files[0];
+            const waist = document.getElementById('waist-range').value;
+            const buttocks = document.getElementById('buttocks-range').value;
+
+            if (!imageFile) {
+                alert("Please select an input image first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('input_image', imageFile);
+            formData.append('waist', waist);
+            formData.append('buttocks', buttocks);
+            // You can add mask_image or mask_filename here if implemented
+
+            document.getElementById('predict-button').disabled = true;
+            modelStatusElement.textContent = "Processing image and generating 3D models... This may take a moment.";
+
+            try {
+                const response = await fetch('/api/glutevia/predict', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // 1. Update 2D Image Comparison
+                document.getElementById('input-img').src = `data:image/png;base64,${data.input_image}`;
+                document.getElementById('output-img').src = `data:image/png;base64,${data.image}`;
+                document.getElementById('input-img').style.display = 'block';
+                document.getElementById('output-img').style.display = 'block';
+
+                // 2. Display Metrics
+                const metricsText = `L1 Loss: ${data.metrics.l1_loss.toFixed(4)} | SSIM: ${data.metrics.ssim.toFixed(4)} | PSNR: ${data.metrics.psnr.toFixed(2)}`;
+                document.getElementById('metrics').textContent = metricsText;
+                
+                // 3. Load Post-Prediction 3D Model
+                loadModel(data['3d_post_url']);
+
+            } catch (error) {
+                console.error("Prediction failed:", error);
+                modelStatusElement.textContent = `Prediction failed: ${error.message}`;
+                alert(`Prediction Failed: ${error.message}. Check the backend console for details.`);
+            } finally {
+                document.getElementById('predict-button').disabled = false;
+            }
+        }
+        
+        // Initial setup and event listeners
+        window.onload = () => {
+            init3DViewer();
+            // Load the initial model on page load
+            loadModel('/3d/pre_model.glb'); 
+            
+            // Event listeners for prediction and sliders
+            document.getElementById('predict-button').addEventListener('click', handlePrediction);
+            
+            const waistRange = document.getElementById('waist-range');
+            const buttocksRange = document.getElementById('buttocks-range');
+            const waistValue = document.getElementById('waist-value');
+            const buttocksValue = document.getElementById('buttocks-value');
+
+            waistRange.addEventListener('input', () => { waistValue.textContent = waistRange.value; });
+            buttocksRange.addEventListener('input', () => { buttocksValue.textContent = buttocksRange.value; });
+        };
+
+    </script>
+</body>
+</html>
